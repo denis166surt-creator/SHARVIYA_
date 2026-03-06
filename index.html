@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sharwiya - Lasaite</title>
+    <style>
+        body { background: #121212; color: #e0e0e0; font-family: sans-serif; text-align: center; padding: 20px; margin: 0; }
+        
+        /* Твой Флаг */
+        .flag { 
+            width: 280px; height: 160px; margin: 20px auto; border: 2px solid #333; 
+            display: flex; flex-direction: column; position: relative; overflow: hidden; background: white;
+        }
+        .f-red-stripe { height: 33.33%; width: 100%; background: #d90429; position: absolute; top: 33.33%; z-index: 1; }
+        .cross-v { width: 35px; height: 100%; background: #000; position: absolute; left: 50%; transform: translateX(-50%); z-index: 5; }
+        .cross-h { width: 100%; height: 25px; background: #000; position: absolute; top: 50%; transform: translateY(-50%); z-index: 4; }
+
+        h1 { letter-spacing: 5px; color: white; margin: 20px 0 5px; }
+        .container { background: #1e1e1e; padding: 20px; border-radius: 20px; max-width: 500px; margin: 0 auto; border: 1px solid #333; }
+        textarea { width: 100%; height: 120px; background: #252525; color: white; border: 1px solid #444; border-radius: 12px; padding: 12px; font-size: 18px; box-sizing: border-box; outline: none; resize: none; }
+        .label { margin: 15px 0; color: #d90429; font-weight: bold; }
+        .output-box { background: #000; padding: 15px; border-radius: 12px; min-height: 60px; color: #00ffcc; font-size: 22px; font-weight: bold; text-align: left; border-left: 5px solid #d90429; word-wrap: break-word; }
+        button { margin-top: 25px; background: #d90429; color: white; border: none; padding: 15px 40px; border-radius: 50px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <div class="flag">
+        <div class="f-red-stripe"></div>
+        <div class="cross-v"></div>
+        <div class="cross-h"></div>
+    </div>
+
+    <h1>SHARWIYA</h1>
+
+    <div class="container">
+        <textarea id="rusInput" placeholder="Напиши: Я люблю интернет и женщин..." oninput="startTranslate()"></textarea>
+        <div class="label">ШАРВИЙСКИЙ ЯЗЫК</div>
+        <div id="sharOutput" class="output-box">...</div>
+    </div>
+
+    <button onclick="alert('Zura! Tukkura kraswoe cheloveck!')">Принять клятву</button>
+
+    <script>
+        // БАЗОВЫЙ СЛОВАРЬ (приоритет)
+        const wordsMap = {
+            "и": "i",
+            "я": "Pekkurra",
+            "ты": "Tukkura",
+            "мы": "Warkurri",
+            "он": "Onurre",
+            "она": "Onurra",
+            "интернет": "Winternet",
+            "люблю": "Luvva",
+            "любит": "Luvva",
+            "привет": "Akunte",
+            "сайт": "Lasaite",
+            "компьютер": "Competer",
+            "красивый": "Kraswoe",
+            "свободный": "Swopandnoe",
+            "да": "Zura",
+            "нет": "Nekka"
+        };
+
+        function startTranslate() {
+            let input = document.getElementById('rusInput').value;
+            let output = document.getElementById('sharOutput');
+            if (!input) { output.innerText = "..."; return; }
+
+            let words = input.split(/\s+/);
+            let result = words.map(w => {
+                let low = w.toLowerCase().replace(/[.,!?;:]/g, "");
+                let punc = w.replace(/[a-zа-яё0-9]/gi, "");
+                
+                let trans = "";
+
+                // 1. ПРОВЕРКА СЛОВАРЯ
+                if (wordsMap[low]) {
+                    trans = wordsMap[low];
+                } 
+                // 2. АВТО-ПРАВИЛА (Для всех остальных слов)
+                else {
+                    let auto = low;
+                    // Множественное число (женщин, людей, котов) -> окончание -i
+                    if (auto.endsWith("ов") || auto.endsWith("ей") || auto.endsWith("ен") || auto.endsWith("ам")) {
+                        auto = auto.slice(0, -2) + "i";
+                    }
+                    // Женский род (девушка, машина) -> окончание -a
+                    else if (auto.endsWith("а") || auto.endsWith("я") || auto.endsWith("у") || auto.endsWith("ю")) {
+                        auto = auto.slice(0, -1) + "a";
+                    }
+                    // Все остальные длинные слова -> окончание -noe
+                    else if (auto.length > 3) {
+                        auto = auto + "noe";
+                    }
+                    trans = auto;
+                }
+
+                // Сохраняем заглавную букву
+                if (w && w[0] === w[0].toUpperCase()) {
+                    trans = trans.charAt(0).toUpperCase() + trans.slice(1);
+                }
+                
+                return trans + punc;
+            });
+            output.innerText = result.join(" ");
+        }
+    </script>
+</body>
+</html>
